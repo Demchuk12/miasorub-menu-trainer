@@ -164,7 +164,7 @@ blockquote.desc{margin:0;padding:12px 14px;border-left:3px solid var(--mustard);
 .flip .inner{display:grid;transition:transform .45s;transform-style:preserve-3d}
 .flip.open .inner{transform:rotateY(180deg)}
 .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);min-width:0}
-.face.back{transform:rotateY(180deg);overflow:auto}
+.face.rear{transform:rotateY(180deg);overflow:auto}
 .face.front{justify-content:space-between}
 .face.front .nm{font-family:var(--f-display);font-size:19px;line-height:1.2}
 .face.front .hint{font-size:12.5px;color:var(--muted)}
@@ -351,13 +351,14 @@ body{transition:background-color .4s,color .4s}
 .flip{display:block;min-height:0;width:100%}
 .flip .inner{display:block;transform:none!important;transition:none}
 .face{backface-visibility:visible;-webkit-backface-visibility:visible}
-.face.back{display:none;transform:none;overflow:visible}
+.face.rear{display:none;transform:none;overflow:visible}
 .flip.open .face.front{display:none}
-.flip.open .face.back{display:flex;animation:turnin .5s cubic-bezier(.3,1.3,.5,1)}
+.flip.open .face.rear{display:flex;animation:turnin .5s cubic-bezier(.3,1.3,.5,1)}
 .flip:not(.open) .face.front.turned{animation:turnin .5s cubic-bezier(.3,1.3,.5,1)}
 @keyframes turnin{from{transform:perspective(900px) rotateY(-80deg);opacity:.2}}
-.face.back .ic .nm{font-size:17px}
-.face.back .ph{display:none}
+.face.rear .ic .nm{font-size:17px}
+.face.rear .ph{display:none}
+.grid{align-items:start}
 #screen.enter > .shake{animation:shake .4s;animation-delay:0s}
 #screen.enter > .pop{animation:pop .35s;animation-delay:0s}
 
@@ -797,7 +798,7 @@ function study(){
   <div class="grid">${xs.map(x=>`<button class="flip" data-id="${x.id}" aria-label="${esc(x.name)}: показати деталі"><div class="inner">
     <div class="face front">${pic(x,"ph-card")}<div style="display:flex;gap:6px;flex-wrap:wrap">${x.sub?`<span class="badge">${esc(x.sub)}</span>`:""}${x.isNew||x.new?`<span class="badge new">новинка</span>`:""}${mastered(x.id)?`<span class="badge ok">вивчено</span>`:""}</div>
       <span class="nm">${esc(x.name)}</span><span class="hint">${x.ppl?`на ${x.ppl} ${pplWord(x.ppl)} · `:""}перевернути →</span></div>
-    <div class="face back">${factCard(x)}</div></div></button>`).join("")}</div>`);
+    <div class="face rear">${factCard(x)}</div></div></button>`).join("")}</div>`);
   $("#bk").onclick=home;
   document.querySelectorAll("#gp .chip").forEach(c=>c.onclick=()=>{studyGroup=c.dataset.g; study();});
   document.querySelectorAll(".flip").forEach(f=>f.onclick=()=>{ const open=f.classList.toggle("open"); const fr=f.querySelector(".front"); fr.classList.remove("turned"); if(!open){ void fr.offsetWidth; fr.classList.add("turned"); } });
