@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#FFF3F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1F0E18" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Неофіційний ігровий тренажер для вивчення меню М’ясоруб (Тернопіль): ціни, склад сетів, алергени.">
+<script>try{const t=localStorage.getItem("miasorub-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -59,7 +60,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .brand h1{font-size:20px}
 .brand h1 b{color:var(--ember);font-weight:400}
 .brand .lvl{font-size:13px;color:var(--muted);font-weight:600}
-.stats{display:flex;gap:14px;align-items:baseline}
+.stats{display:flex;gap:14px;align-items:center}
 .stat{display:flex;flex-direction:column;align-items:flex-end}
 .stat .v{font-family:var(--f-mono);font-weight:700;font-size:17px}
 .stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -329,6 +330,17 @@ blockquote.desc::before{content:"“";position:absolute;left:12px;top:-4px;font-
 .spark.ember{color:var(--mustard)}
 @keyframes fly{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 40px)) rotate(var(--rot)) scale(1)}}
 .foot{border-top:1px dashed var(--line)}
+.theme-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ember);display:grid;place-items:center;padding:0;transition:transform .3s cubic-bezier(.2,1.4,.4,1),border-color .2s}
+.theme-btn:hover{border-color:var(--ember)}
+.theme-btn:active{transform:rotate(-30deg) scale(.9)}
+.theme-btn svg{width:20px;height:20px;grid-area:1/1;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.theme-btn .moon{opacity:0;transform:rotate(-90deg) scale(.4)}
+:root[data-theme="dark"] .theme-btn .sun{opacity:0;transform:rotate(90deg) scale(.4)}
+:root[data-theme="dark"] .theme-btn .moon{opacity:1;transform:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme-btn .sun{opacity:0;transform:rotate(90deg) scale(.4)}:root:not([data-theme="light"]) .theme-btn .moon{opacity:1;transform:none}}
+body{transition:background-color .4s,color .4s}
+.brand .lvl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.stats{gap:10px}.stat .v{font-size:15px}.stat .k{font-size:9.5px}.theme-btn{width:34px;height:34px}.theme-btn svg{width:18px;height:18px}.brand h1 .script{font-size:24px}.brand h1{font-size:19px}}
 #screen.enter > .shake{animation:shake .4s;animation-delay:0s}
 #screen.enter > .pop{animation:pop .35s;animation-delay:0s}
 
@@ -344,6 +356,7 @@ blockquote.desc::before{content:"“";position:absolute;left:12px;top:-4px;font-
     <div class="stats">
       <div class="stat"><span class="v" id="xpV">0</span><span class="k">досвід</span></div>
       <div class="stat"><span class="v" id="learnV">0</span><span class="k">вивчено</span></div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Змінити тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     </div>
     <div class="skewer" aria-hidden="true"><div class="chunks" id="chunks"></div></div>
   </header>
@@ -845,6 +858,15 @@ function build(){
   };
 }
 
+// theme toggle: light ↔ dark, remembered per device
+(function(){
+  const btn=$("#themeBtn"), root=document.documentElement;
+  const isDark=()=>root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const sync=()=>{ const d=isDark(); btn.setAttribute("aria-label", d?"Увімкнути світлу тему":"Увімкнути темну тему");
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content", d?"#1F0E18":"#FFF3F6")); };
+  btn.onclick=()=>{ const t=isDark()?"light":"dark"; root.dataset.theme=t; try{localStorage.setItem("miasorub-theme",t)}catch(e){} sync(); };
+  sync();
+})();
 home();
 </script>
 
