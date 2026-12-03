@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ECE9E4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161210" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Неофіційний ігровий тренажер для вивчення меню Мʼясоруб (Тернопіль): ціни, склад сетів, алергени.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Меню">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>
+<title>Тренажер меню Мʼясоруб</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow app column; the header holds a skewer-shaped XP meter, screens swap below it */
+:root{
+  --bg:#ECE9E4; --surface:#FBFAF8; --surface-2:#E2DDD6; --ink:#1F1A16; --muted:#6C635B; --line:#D3CCC3;
+  --ember:#D9501A; --ember-ink:#FFFFFF; --mustard:#C98A0E; --ok:#2E7A47; --ok-bg:#DDEFE2; --bad:#B8282E; --bad-bg:#F6DEDD;
+  --shadow:0 1px 0 rgba(31,26,22,.06),0 6px 18px -10px rgba(31,26,22,.25);
+  --f-display:"Dela Gothic One","Arial Black",Impact,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161210; --surface:#211C19; --surface-2:#2C2521; --ink:#F2ECE5; --muted:#A79C92; --line:#3B322C;
+  --ember:#FF6B2C; --ember-ink:#1A0F08; --mustard:#F0B43C; --ok:#58C485; --ok-bg:#163423; --bad:#F2646A; --bad-bg:#3D1A1C;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 22px -12px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161210; --surface:#211C19; --surface-2:#2C2521; --ink:#F2ECE5; --muted:#A79C92; --line:#3B322C;
+  --ember:#FF6B2C; --ember-ink:#1A0F08; --mustard:#F0B43C; --ok:#58C485; --ok-bg:#163423; --bad:#F2646A; --bad-bg:#3D1A1C;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 8px 22px -12px rgba(0,0,0,.7); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:0 48px}
+.app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 12px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+.brand{display:flex;flex-direction:column;gap:0;min-width:0}
+.brand h1{font-size:20px}
+.brand h1 b{color:var(--ember);font-weight:400}
+.brand .lvl{font-size:13px;color:var(--muted);font-weight:600}
+.stats{display:flex;gap:14px;align-items:baseline}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat .v{font-family:var(--f-mono);font-weight:700;font-size:17px}
+.stat .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.skewer{grid-column:1/-1;position:relative;height:22px;display:flex;align-items:center}
+.skewer::before{content:"";position:absolute;left:0;right:-4px;height:3px;border-radius:2px;background:var(--muted);opacity:.55}
+.skewer::after{content:"";position:absolute;left:-6px;width:10px;height:10px;border-radius:50%;border:3px solid var(--muted);opacity:.55}
+.chunks{position:relative;display:flex;gap:6px;margin-left:16px;flex:1}
+.chunk{flex:1;height:18px;border-radius:5px;border:2px dashed var(--line);background:transparent;transition:background .3s,border-color .3s}
+.chunk.on{border:2px solid transparent;background:var(--ember)}
+.chunk.on:nth-child(3n+2){background:var(--mustard)}
+.chunk.on:nth-child(3n){background:var(--ok)}
+.chunk.part{border-style:solid;border-color:var(--ember);background:linear-gradient(90deg,var(--ember) var(--p),transparent var(--p))}
+
+/* home */
+.hero{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.hero h2{font-size:clamp(26px,6vw,38px)}
+.hero p{margin:0;color:var(--muted);max-width:56ch}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.modes{grid-template-columns:1fr}}
+.mode{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px);border-color:var(--ember)}
+.mode svg{grid-row:1/3;width:44px;height:44px}
+.mode h3{font-size:17px;align-self:end}
+.mode span{font-size:13.5px;color:var(--muted);line-height:1.4}
+.mode.primary{background:var(--ember);border-color:var(--ember);color:var(--ember-ink)}
+.mode.primary span{color:inherit;opacity:.85}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.section-h h3{font-size:18px}
+.mastery{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:12px;align-items:center;font-size:14px}
+.mbar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.mrow .mono{text-align:right;font-size:13px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.facts{grid-template-columns:1fr 1fr}}
+.fact{padding:12px 14px;border-radius:12px;background:var(--surface-2)}
+.fact .mono{font-size:20px;font-weight:700;display:block}
+.fact small{color:var(--muted);font-size:12.5px;line-height:1.3;display:block}
+.foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.foot a{color:inherit}
+
+/* generic controls */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.back:hover{border-color:var(--ink)}
+.btn{background:var(--ember);color:var(--ember-ink);border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pip{width:18px;height:6px;border-radius:3px;background:var(--surface-2)}
+.pip.ok{background:var(--ok)} .pip.bad{background:var(--bad)} .pip.cur{background:var(--ink)}
+.heat{font-family:var(--f-mono);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.heat.hot{background:var(--ember);color:var(--ember-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.qtype{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);font-weight:800}
+.qtext{font-family:var(--f-display);font-size:clamp(19px,4.6vw,24px);line-height:1.25;text-wrap:balance}
+.qsub{color:var(--muted);font-size:14px;margin-top:-6px}
+blockquote.desc{margin:0;padding:12px 14px;border-left:3px solid var(--mustard);background:var(--surface-2);border-radius:0 10px 10px 0;font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--surface-2)}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px;min-width:0}
+.opt kbd{font-family:var(--f-mono);font-size:12px;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.opt.ok kbd{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad)}
+.opt.bad kbd{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.explain{border-radius:12px;padding:14px;background:var(--surface-2);display:grid;gap:6px;font-size:14px}
+.explain b.verdict{font-family:var(--f-display);font-weight:400;font-size:17px}
+.explain b.verdict.ok{color:var(--ok)} .explain b.verdict.bad{color:var(--bad)}
+.explain .gain{font-family:var(--f-mono);font-weight:700;color:var(--mustard)}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.03)}}
+
+/* item fact card (used in study + explanations) */
+.ic{display:grid;gap:8px}
+.ic .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ic .nm{font-weight:800;font-size:16px}
+.price{font-family:var(--f-mono);font-weight:700;font-size:17px;white-space:nowrap}
+.price small{font-family:var(--f-body);font-weight:600;font-size:12.5px;color:var(--muted);margin-left:4px}
+.ic ul{margin:0;padding-left:18px;display:grid;gap:2px;font-size:14px}
+.ic ul li span{color:var(--muted);font-family:var(--f-mono);font-size:12.5px}
+.al{font-size:13px;color:var(--bad);font-weight:700}
+.meta{font-size:13px;color:var(--muted)}
+
+/* study */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.flip{perspective:900px;background:none;border:0;padding:0;text-align:left;min-height:170px;display:grid}
+.flip .inner{display:grid;transition:transform .45s;transform-style:preserve-3d}
+.flip.open .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);min-width:0}
+.face.back{transform:rotateY(180deg);overflow:auto}
+.face.front{justify-content:space-between}
+.face.front .nm{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.face.front .hint{font-size:12.5px;color:var(--muted)}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.badge.new{background:var(--mustard);color:var(--ember-ink)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.face p{margin:0;font-size:14px}
+
+/* duel */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.duel{grid-template-columns:1fr}}
+.dcard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:150px;box-shadow:var(--shadow)}
+.dcard:hover:not(:disabled){border-color:var(--ember)}
+.dcard .nm{font-family:var(--f-display);font-size:18px;line-height:1.2}
+.dcard .reveal{margin-top:auto;font-family:var(--f-mono);font-weight:700;font-size:24px;min-height:32px}
+.dcard.ok{border-color:var(--ok);background:var(--ok-bg)}
+.dcard.bad{border-color:var(--bad);background:var(--bad-bg)}
+.vs{display:flex;justify-content:center;font-family:var(--f-display);color:var(--muted)}
+
+/* build a set */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;text-align:left;font-weight:600;font-size:14px;line-height:1.3;min-width:0}
+.tile[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tile.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ink)}
+.tile.miss{border-color:var(--ok);border-style:dashed;color:var(--ok);background:transparent}
+.tile.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--ink);text-decoration:line-through}
+.tile:disabled{cursor:default}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+
+/* results */
+.result{display:grid;gap:14px;text-align:left}
+.big{font-family:var(--f-display);font-size:clamp(40px,10vw,64px);line-height:1}
+.mist{display:grid;gap:10px}
+.mist .card{padding:14px;gap:8px}
+
+/* coach */
+.coach{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.coach .ava{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--f-display);font-size:20px;position:relative}
+.coach .ava::after{content:"";position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:var(--ember);border:3px solid var(--bg)}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px;font-size:14.5px;line-height:1.45;box-shadow:var(--shadow)}
+.bubble b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);margin-bottom:2px}
+.coach.mini .ava{width:40px;height:40px;font-size:16px}
+.coach.mini{grid-template-columns:40px minmax(0,1fr)}
+/* mobile app feel */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+button{touch-action:manipulation}
+.opt,.tile,.chip,.back{min-height:44px}
+@media (display-mode: standalone){header.top{padding-top:calc(14px + env(safe-area-inset-top,0px));top:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><h1>Мʼясоруб<b>.</b>меню</h1><span class="lvl" id="lvlName">Новачок на кухні</span></div>
+    <div class="stats">
+      <div class="stat"><span class="v" id="xpV">0</span><span class="k">досвід</span></div>
+      <div class="stat"><span class="v" id="learnV">0</span><span class="k">вивчено</span></div>
+    </div>
+    <div class="skewer" aria-hidden="true"><div class="chunks" id="chunks"></div></div>
+  </header>
+  <main id="screen"></main>
+  <p class="foot">Неофіційний навчальний тренажер. Позиції, ціни та склад узято з сайту <a href="https://miasorub.ua/ternopil/" target="_blank" rel="noopener">miasorub.ua/ternopil</a> станом на 3 грудня 2026. Промо-позиції та подарункові сертифікати не включено.</p>
+</div>
+
+<script>
+const RAW_ITEMS = [{"id": 116438, "name": "Львівські ребра", "g": "raw", "sub": "", "price": 330.0, "unit": "", "desc": "Соковиті свинячі реберця, замариновані з копченою паприкою, томатним соусом та ароматними спеціями. Насичений пряний смак із легкими димними нотками. Ідеально підходять для запікання або приготування на грилі", "ingr": "свинячі реберця, кетчуп, суміш спецій до м’яса, сіль, олія", "kcal": 292, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116434, "name": "Шашлик з ошийка", "g": "raw", "sub": "", "price": 380.0, "unit": "", "desc": "Соковиті шматочки свинячого ошийка, замариновані з цибулею, копченою паприкою та ароматними спеціями. Насичений м’ясний смак із легкими димними нотками. Ідеальний вибір для приготування на грилі або мангалі", "ingr": "свинячий ошийок, цибуля, копчена паприка, суміш спецій до м’яса, сіль, олія", "kcal": 242, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116432, "name": "Шашлик з курячої грудинки", "g": "raw", "sub": "", "price": 290.0, "unit": "", "desc": "Ніжні шматочки курячого філе, замариновані солодкою паприкою та ароматними спеціями. Делікатний смак із легкими цитрусовими та пряними нотками. Чудовий вибір для приготування на грилі або мангалі", "ingr": "куряче філе, лимонний сік, суміш спецій до м’яса, сіль, олія", "kcal": 137, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116436, "name": "Шашлик з свиної вирізки", "g": "raw", "sub": "", "price": 380.0, "unit": "", "desc": "Ніжні шматочки свинячої вирізки, замариновані в соєвому соусі з копченою паприкою та пластівцями чилі. Виразний м’ясний смак із пікантною гостротою та легкими димними нотками. Чудово смакує після приготування на грилі або мангалі", "ingr": "свиняча вирізка, соєвий соус,суміш спецій до м’яса, пластівці чилі, сіль, олія", "kcal": 133, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116620, "name": "Мікс Квашенини", "g": "salad", "sub": "", "price": 115.0, "unit": "", "desc": "Салат з Квашеної капусти 100г Салат Квашені огірки з часниковою олією 100г Салат Морква по корейськи 100г", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": true, "minw": null}, {"id": 115389, "name": "Мариновані Грибочки", "g": "salad", "sub": "", "price": 138.0, "unit": "", "desc": "Мариновані печериці, в авторському маринаді соусу медово-гірчичному", "ingr": "", "kcal": 70, "p": 3.0, "f": 5.0, "c": 4.0, "al": null, "new": true, "minw": null}, {"id": 115391, "name": "Салат “Морква по-корейськи”", "g": "salad", "sub": "", "price": 105.0, "unit": "", "desc": "Свіжа морква, натерта на тонкі смужки, замаринована в пряному соусі, що надає їй пікантного корейського смаку", "ingr": "", "kcal": 120, "p": 1.0, "f": 9.0, "c": 9.0, "al": ["часник"], "new": true, "minw": null}, {"id": 115393, "name": "Салат з квашеного огірка", "g": "salad", "sub": "", "price": 105.0, "unit": "", "desc": "Освіжаюче поєднання кислуватих огірків, приправлених ароматними спеціями, що додають страві легку пікантність та приємну хрусткість", "ingr": "", "kcal": 40, "p": 1.0, "f": 3.0, "c": 3.0, "al": ["часник"], "new": true, "minw": null}, {"id": 115395, "name": "Салат з квашеної капусти", "g": "salad", "sub": "", "price": 96.0, "unit": "", "desc": "Салат з квашеної капусти, та маринованої цибульки заправлений запашною олією", "ingr": "", "kcal": 60, "p": 1.0, "f": 4.0, "c": 5.0, "al": null, "new": true, "minw": null}, {"id": 115387, "name": "Свинна корейка", "g": "meat", "sub": "Свинина", "price": 62.0, "unit": "за 100 г", "desc": "Соковита свинна корейка в апельсиновому маринаді зі спеціями", "ingr": "", "kcal": 220, "p": 19.0, "f": 15.0, "c": 4.0, "al": null, "new": true, "minw": null}, {"id": 115397, "name": "Соус Тартар", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Ніжний вершковий соус із пікантними нотками гірчиці, хрумкими квашеними огірочками та ароматною зеленню! Легка кислинка лимону й виразний смак часнику створюють ідеальне поєднання, яке чудово доповнює соковитий шашлик. Саме те, що зробить кожен шматочок м’яса ще смачнішим!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 111786, "name": "Курячі крильця карамелізовані", "g": "meat", "sub": "Птиця", "price": 51.0, "unit": "за 100 г", "desc": "Соковито-пікантні курячі крильця карамелізовані в соєвій карамелі", "ingr": "", "kcal": 210, "p": 18.0, "f": 14.0, "c": 5.0, "al": ["соя", "часник"], "new": true, "minw": null}, {"id": 110490, "name": "Лимонад “Лайм та м’ята” 0.5л", "g": "drink", "sub": "", "price": 80.0, "unit": "", "desc": "Літній лимонад «Лайм та м’ята» — освіжаючий напій для теплих шашликових вечорів. Яскраве поєднання соковитого лайма та ароматної м’яти дарує приємний кисло-свіжий смак, який освіжає з першого ковтка й чудово доповнює кожен шматочок м’яса. Легка цитрусова прохолода та м’ятний аромат створюють атмосферу справжнього літа й додають настрою навіть у прохолодний вечір. Свіжо, легко та по-літньому атмосферно", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 110492, "name": "Лимонад “Лайм та м’ята” 1 л", "g": "drink", "sub": "", "price": 130.0, "unit": "", "desc": "Літній лимонад «Лайм та м’ята» — освіжаючий напій для теплих шашликових вечорів. Яскраве поєднання соковитого лайма та ароматної м’яти дарує приємний кисло-свіжий смак, який освіжає з першого ковтка й чудово доповнює кожен шматочок м’яса. Легка цитрусова прохолода та м’ятний аромат створюють атмосферу справжнього літа й додають настрою навіть у прохолодний вечір. Свіжо, легко та по-літньому атмосферно", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92145, "name": "Кукурудза на Мангалі", "g": "garnish", "sub": "", "price": 47.0, "unit": "за 100 г (сира вага)", "desc": "Солодка кукурудза, обсмажена на грилі з легким ароматом димку", "ingr": "", "kcal": 100, "p": 3.0, "f": 2.0, "c": 19.0, "al": ["соя"], "new": true, "minw": null}, {"id": 111354, "name": "Картопля по-селянськи з часниковою олією (200 г.)", "g": "garnish", "sub": "", "price": 85.0, "unit": "", "desc": "Наша картопля — злегка хрустка ззовні та ніжно м’яка всередині, просочена ароматною часниковою олійкою — стане ідеальним доповненням до шашлику, реберець чи ковбасок! Скуштуй!", "ingr": "", "kcal": 230, "p": 3.0, "f": 12.0, "c": 30.0, "al": ["часник"], "new": false, "minw": null}, {"id": 111355, "name": "Картопля по-селянськи з часниковою олією (400 г.)", "g": "garnish", "sub": "", "price": 129.0, "unit": "", "desc": "Наша картопля — злегка хрустка ззовні та ніжно м’яка всередині, просочена ароматною часниковою олійкою — стане ідеальним доповненням до шашлику, реберець чи ковбасок! Скуштуй!", "ingr": "", "kcal": 230, "p": 3.0, "f": 12.0, "c": 30.0, "al": ["часник"], "new": false, "minw": null}, {"id": 111788, "name": "Окунь морський", "g": "meat", "sub": "Риба", "price": 98.0, "unit": "за 100 г", "desc": "Морський окунь — це дієтична морська риба з щільним, білосніжним м’ясом і приємним, трохи солодкуватим смаком. Завдяки низькій жирності та багатому вітамінному складу", "ingr": "", "kcal": null, "p": 18.5, "f": 2.0, "c": 1.0, "al": ["соя"], "new": false, "minw": 300}, {"id": 111790, "name": "Салат “Грецький”", "g": "salad", "sub": "", "price": 145.0, "unit": "", "desc": "В складі Огірки 60 Помідори 60 Перець болгарський 30 Цибуля синя 15 Маслини 15 Фета 30 Олія 10 Лимонний концентрат 4 Прованські трави 1", "ingr": "", "kcal": 125, "p": 3.0, "f": 10.0, "c": 5.0, "al": ["лактоза"], "new": true, "minw": null}, {"id": 105984, "name": "Соус Медово-гірчичний", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Соус на основі американської гірчиці, лимонного концетрату, меду, олії та додаванням французкої гірчиці", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": ["часник"], "new": false, "minw": null}, {"id": 92273, "name": "Шашлик з ошийка", "g": "meat", "sub": "Свинина", "price": 77.0, "unit": "за 100 г", "desc": "Соковита свинина у фірмовому маринаді з хрумкою маринованою цибулькою", "ingr": "", "kcal": 250, "p": 18.0, "f": 20.0, "c": 1.0, "al": null, "new": false, "minw": null}, {"id": 92277, "name": "Шашлик з телятини", "g": "meat", "sub": "Телятина", "price": 119.0, "unit": "за 100 г", "desc": "Ніжна відбірна телятина у фірмовому маринаді з пряними спеціями", "ingr": "", "kcal": 170, "p": 22.0, "f": 10.0, "c": 1.0, "al": null, "new": false, "minw": null}, {"id": 92266, "name": "Ребра BBQ", "g": "meat", "sub": "Свинина", "price": 105.0, "unit": "за 100 г", "desc": "Карамелізовані свинні реберця під оригінальним соусом BBQ", "ingr": "", "kcal": 320, "p": 16.0, "f": 25.0, "c": 6.0, "al": null, "new": false, "minw": null}, {"id": 92275, "name": "Шашлик з свинної вирізки", "g": "meat", "sub": "Свинина", "price": 89.0, "unit": "за 100 г", "desc": "Соковиті, ніжні шматочки м’яса, мариновані в пряних спеціях і запечені до ідеальної рум’яної скоринки, що мають відмінний пікантний смак", "ingr": "", "kcal": 210, "p": 21.0, "f": 14.0, "c": 1.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92270, "name": "Шашлик з курячої грудинки", "g": "meat", "sub": "Птиця", "price": 68.0, "unit": "за 100 г", "desc": "Шашлик з курячого філе з золотистою скоринкою", "ingr": "", "kcal": 120, "p": 23.0, "f": 3.0, "c": 1.0, "al": ["часник"], "new": false, "minw": null}, {"id": 92258, "name": "Короп з мангалу", "g": "meat", "sub": "Риба", "price": 88.0, "unit": "за 100 г", "desc": "Соковита риба, з апетитною золотистою скоринкою. Запікається на мангалі з часниковою олією", "ingr": "", "kcal": 180, "p": 19.0, "f": 11.0, "c": 0.0, "al": ["часник"], "new": false, "minw": 600}, {"id": 104175, "name": "Мікс маринованих овочів", "g": "salad", "sub": "", "price": 135.0, "unit": "", "desc": "Апетитна суміш різноманітних овочів, маринованих у пряних спеціях, яка дарує насичений смак. Ідеально підходить до шашлику – Цвітна капуста – Перець болгарський – Дайкон – Часник – Морква", "ingr": "", "kcal": 55, "p": 1.0, "f": 3.0, "c": 6.0, "al": ["часник"], "new": false, "minw": null}, {"id": 104168, "name": "Салат “Буряк з фетою та руколою”", "g": "salad", "sub": "", "price": 135.0, "unit": "", "desc": "Салат з відвареного буряка та вареної моркви в ароматній заправці з гірчиці, меду, лимонного соку. Доповнений ніжним сиром фета, руколою, та волоським горіхом — створює ідеальний баланс солодкості, кислинки й свіжості", "ingr": "", "kcal": 130, "p": 4.0, "f": 8.0, "c": 10.0, "al": ["горіхи", "мед"], "new": false, "minw": null}, {"id": 100048, "name": "Люля-кебаб курка-індичка", "g": "meat", "sub": "Мікс", "price": 225.0, "unit": "за порцію 320 г", "desc": "Соковитий люля-кебаб з птиці. Подається з м’яким лавашем, маринованою цибулею та ароматним соусом Аджика. Вага порції – 320 г", "ingr": "", "kcal": 190, "p": 15.0, "f": 10.0, "c": 7.0, "al": null, "new": false, "minw": null}, {"id": 92171, "name": "Ковбаска Баварська", "g": "meat", "sub": "Мікс", "price": 89.0, "unit": "за 120 г", "desc": "Соковита ковбаска з міксом м’яса – свинини та телятини, яка відрізняється особливим смаком томатів та спецій, ціна вказана на 120г продукту, підготовленого до смаження", "ingr": "", "kcal": 320, "p": 18.0, "f": 25.0, "c": 3.0, "al": ["часник"], "new": false, "minw": null}, {"id": 92256, "name": "Ковбаска Шашлична з сиром", "g": "meat", "sub": "Мікс", "price": 89.0, "unit": "за 120 г", "desc": "Соковита ковбаска з поєднанням пряного м’яса свинини та ніжного сиру гауда", "ingr": "", "kcal": 300, "p": 16.0, "f": 25.0, "c": 3.0, "al": ["часник"], "new": false, "minw": null}, {"id": 92173, "name": "Ковбаска Куряча з діжонською гірчицею", "g": "meat", "sub": "Птиця", "price": 85.0, "unit": "за 120 г", "desc": "Ніжна куряча ковбаска з витонченим смаком діжонської гірчиці", "ingr": "", "kcal": 250, "p": 18.0, "f": 18.0, "c": 3.0, "al": ["мускатний горіх", "часник"], "new": false, "minw": null}, {"id": 92268, "name": "Стегно куряче в медово-гірчичному соусі", "g": "meat", "sub": "Птиця", "price": 65.0, "unit": "за 100 г", "desc": "Соковите м’ясо стегна, карамелізоване медово-гірчичним соусом до золотистої скоринки, що надає страві неперевершений смак і солодкувато-пряну нотку", "ingr": "", "kcal": 220, "p": 18.0, "f": 15.0, "c": 5.0, "al": ["мед", "часник"], "new": false, "minw": null}, {"id": 92262, "name": "Львівські ребра", "g": "meat", "sub": "Свинина", "price": 68.0, "unit": "за 100 г", "desc": "Соковиті свинні ребра, запечені до рум’яної скоринки з неймовірним ароматом і спеціями, що надають страві особливого, насиченого смаку", "ingr": "", "kcal": 300, "p": 17.0, "f": 26.0, "c": 3.0, "al": null, "new": false, "minw": null}, {"id": 94484, "name": "Курячі крильця", "g": "meat", "sub": "Птиця", "price": 51.0, "unit": "за 100 г", "desc": "В основі маринаду лежить копчена паприка, соєвий соус та Американська гірчиця. Цей маринад надає крилам неперевершений смак грилю", "ingr": "", "kcal": 210, "p": 18.0, "f": 14.0, "c": 3.0, "al": ["соя", "часник"], "new": false, "minw": null}, {"id": 92169, "name": "Запечені курячі гомілки", "g": "meat", "sub": "Птиця", "price": 51.0, "unit": "за 100 г", "desc": "Ароматні курячі гомілки запікаються в хоспері та подаються в пікантному кисло-солодкому соусі", "ingr": "", "kcal": 230, "p": 17.0, "f": 14.0, "c": 6.0, "al": ["мускатний горіх", "часник"], "new": false, "minw": null}, {"id": 92264, "name": "Люля-кебаб", "g": "meat", "sub": "Мікс", "price": 265.0, "unit": "за порцію 320 г", "desc": "Соковитий люля-кебаб з пряними спеціями. Подається з м’яким лавашем, маринованою цибулею та ароматним соусом Аджика. Вага порції – 320 г", "ingr": "", "kcal": 220, "p": 14.0, "f": 15.0, "c": 7.0, "al": null, "new": false, "minw": null}, {"id": 92149, "name": "Овочі з Мангалу", "g": "garnish", "sub": "", "price": 195.0, "unit": "", "desc": "– Шампіньйони 85г – Болгарський перець 40 – Кукурудза 45 – Синя цибуля 45 – Кабачок 45 – Варена морква 45 – Помідор 45 – Соєвий соус – Олія – Прованські трави", "ingr": "", "kcal": 70, "p": 2.2, "f": 3.4, "c": 9.1, "al": ["соя"], "new": false, "minw": null}, {"id": 92161, "name": "Лаваш з сулугуні", "g": "extra", "sub": "", "price": 119.0, "unit": "", "desc": "Ніжний сулугуні та свіжі трави в поєднанні з підсмаженим лавашем створюють ідеальний дует до шашлику. Цей смак точно стане улюбленим!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 95345, "name": "Соус Лагідний", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Лагідний соус, на основі крафтового кетчупу та ароматної зелені", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92251, "name": "Соус Аджика", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Є невідʼємною частиною східної кухні як і шашлик. В склад якої входять : (Болгарський перець, стиглі томати, перець Чилі, часник та хрон). Має соковиту структуру та пікантний смак. Універсально підходить під усі види мʼяса", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": ["часник"], "new": false, "minw": null}, {"id": 92221, "name": "Соус Часниковий", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Для справжніх поціновувачів яскравого смаку! Ніжна текстура та насичений аромат часнику ідеально підкреслять соковитість шашлику", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": ["часник", "яйця"], "new": false, "minw": null}, {"id": 92219, "name": "Соус Солодкий Чилі", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Ароматний соус з ідеальним поєднанням солодкості та легкої гостроти, виготовлений з перцю чилі та солодкого перцю, що додає стравам пікантного смаку", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92211, "name": "Соус BBQ", "g": "sauce", "sub": "", "price": 40.0, "unit": "", "desc": "Незаміна класика для всіх любителів шашлику! Цей неймовірний соус з нотками копченості додає м’ясу неповторного смаку. Ідеальний для тих, хто хоче зробити кожен шматочок шашлику ще смачнішим", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92159, "name": "Лаваш", "g": "extra", "sub": "", "price": 49.0, "unit": "", "desc": "Простий, але смачний додаток до шашлику. З легким ароматом диму та хрусткою скоринкою, він ідеально підходить для загортання м’яса або як окрема закуска", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92157, "name": "Шампіньйони на Мангалі", "g": "garnish", "sub": "", "price": 52.0, "unit": "за 100 г (сира вага)", "desc": "Ніжні шампіньйони запечені на вогні до м’якої текстури з легкою скоринкою", "ingr": "", "kcal": 55, "p": 3.0, "f": 3.0, "c": 4.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92141, "name": "Кабачок на Мангалі", "g": "garnish", "sub": "", "price": 47.0, "unit": "за 100 г (сира вага)", "desc": "Ніжні шматочки кабачка, запечені на вогні до м’якої текстури з легкою скоринкою", "ingr": "", "kcal": 45, "p": 1.0, "f": 3.0, "c": 4.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92139, "name": "Болгарський Перець на Мангалі", "g": "garnish", "sub": "", "price": 65.0, "unit": "за 100 г (сира вага)", "desc": "Соковиті шматочки перцю, підсмажені до ідеальної м’якості", "ingr": "", "kcal": 40, "p": 1.0, "f": 2.0, "c": 6.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92147, "name": "Морква на Мангалі", "g": "garnish", "sub": "", "price": 26.0, "unit": "за 100 г (сира вага)", "desc": "Солодка морква, приготована на мангалі до ніжної текстури", "ingr": "", "kcal": 60, "p": 1.0, "f": 2.0, "c": 10.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92151, "name": "Перець Чилі", "g": "garnish", "sub": "", "price": 75.0, "unit": "за 100 г (сира вага)", "desc": "Пікантний чилі, підсмажений на вогні, що зберігає свою гостроту з легким димним ароматом", "ingr": "", "kcal": 55, "p": 2.0, "f": 2.0, "c": 9.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92165, "name": "Халапеньйо (50 г.)", "g": "garnish", "sub": "", "price": 45.0, "unit": "", "desc": "Гострий акцент до шашлику. Ідеально поєднується як з м’ясцем, так і з гарніром", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92153, "name": "Помідор на Мангалі", "g": "garnish", "sub": "", "price": 45.0, "unit": "за 100 г (сира вага)", "desc": "Соковиті помідори, злегка підпечені на вогні, що розкривають свій природний солодкий смак", "ingr": "", "kcal": 35, "p": 1.0, "f": 2.0, "c": 5.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92155, "name": "Цибуля на Мангалі", "g": "garnish", "sub": "", "price": 35.0, "unit": "за 100 г (сира вага)", "desc": "Ароматні кільця цибулі з відмінним карамельним смаком", "ingr": "", "kcal": 55, "p": 1.0, "f": 2.0, "c": 9.0, "al": ["соя"], "new": false, "minw": null}, {"id": 92187, "name": "Цибуля маринована", "g": "salad", "sub": "", "price": 49.0, "unit": "", "desc": "В складі два види цибулі біла та синя, пряна зелень, спеція Сумах", "ingr": "", "kcal": 35, "p": 1.0, "f": 0.0, "c": 8.0, "al": null, "new": false, "minw": null}, {"id": 92137, "name": "Сік Сандора Яблучний 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92135, "name": "Сік Сандора Томатний 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92133, "name": "Сік Сандора Мультивітамінний 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116368, "name": "Сік Сандора Cицилійський апельсин 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 116366, "name": "Сік Сандора Персик 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92129, "name": "Сік Сандора Ананасовий 1л", "g": "drink", "sub": "", "price": 145.0, "unit": "", "desc": "Універсальний вибір для твого шашликового обіду! Вибирай зі смаків, що до душі, і насолоджуйся смачним доповненням до кожного шматочка м’яса!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92127, "name": "Пепсі 1 л", "g": "drink", "sub": "", "price": 105.0, "unit": "", "desc": "Класика жанру для шашликових вечірок! Легкий та освіжаючий газований напій з характерним смаком, який підкреслить кожен шматочок шашлику. Просто відкрий, насолоджуйся і розслабся!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}, {"id": 92125, "name": "Пепсі 0,5л", "g": "drink", "sub": "", "price": 75.0, "unit": "", "desc": "Класика жанру для твоїх шашликових вечірок! Легкий та освіжаючий газований напій з характерним смаком, який підкреслить кожен шматочок шашлику. Просто відкрий, насолоджуйся і розслабся!", "ingr": "", "kcal": null, "p": null, "f": null, "c": null, "al": null, "new": false, "minw": null}];
+// Sets: composition entered from the site's product pages. [label, amount]
+const SETS = [
+ {name:"Сет «Майже Айфон»",kind:"set",price:790,ppl:"2",kcal:2550,al:["часник","соя","лактоза","яйця"],items:[["Шашлик з ошийка","130 г"],["Шашлик з курячої грудинки","140 г"],["Львівські ребра","240 г"],["Лаваш","½ шт"],["Салат з буряка та руколи","200 г"],["Перець болгарський гриль","80 г"],["Кукурудза гриль","100 г"],["Картопля по-селянськи","200 г"],["Цибуля маринована","30 г"],["Морква по-корейськи","30 г"],["Соус Тар-тар","60 г"],["Пепсі","0,5 л"]]},
+ {name:"Сет «Чікен»",kind:"set",price:650,ppl:"2–3",kcal:2700,al:["часник","яйця"],items:[["Курячі крильця","350 г"],["Курячі гомілки","450 г"],["Картопля по-селянськи","200 г"],["Морква по-корейськи","200 г"],["Соус Часниковий","60 г"],["Пепсі","0,75 л"]]},
+ {name:"Сет «Дитячий»",kind:"set",price:750,ppl:"2–3",kcal:1950,al:["гірчиця","лактоза","соя","глютен"],isNew:true,items:[["Шашлик з курячої грудинки","130 г"],["Стегно в медово-гірчичному","140 г"],["Ковбаска шашлична з сиром","2 шт · 180 г"],["Лаваш","40 г"],["Кукурудза гриль","180 г"],["Перець болгарський гриль","120 г"],["Салат овочевий","210 г"],["Соус Лагідний","60 г"],["Картопля по-селянськи","200 г"],["Пепсі","1 шт"]]},
+ {name:"Сет «Люля-кебаб»",kind:"set",price:790,ppl:"2–3",kcal:1890,al:["часник"],items:[["Люля з телятини","150 г"],["Люля з курки","150 г"],["Картопля по-селянськи","200 г"],["Салат з квашеної капусти","200 г"],["Морква по-корейськи","50 г"],["Кукурудза гриль","160 г"],["Перець чилі гриль","50 г"],["Цибуля маринована","70 г"],["Лаваш","50 г"],["Соус Аджика","60 г"],["Пепсі","0,5 л"]]},
+ {name:"Сет «Пеппа»",kind:"set",price:870,ppl:"2–3",kcal:2430,al:["часник","горіхи","лактоза"],items:[["Шашлик з ошийка","400 г"],["Картопля по-селянськи","400 г"],["Салат з квашених огірків","200 г"],["Салат з буряка та руколи","220 г"],["Цибуля маринована","70 г"],["Соус BBQ","60 г"],["Пепсі","0,5 л"]]},
+ {name:"Сет «Львівські ребра»",kind:"set",price:950,ppl:"2–3",kcal:3100,al:["часник"],items:[["Львівські ребра","750 г"],["Картопля по-селянськи","200 г"],["Мікс маринованих овочів","200 г"],["Соус Солодкий чилі","60 г"],["Пепсі","0,75 л"]]},
+ {name:"Сет «Рибний»",kind:"set",price:1120,ppl:"2–3",kcal:2520,al:["часник"],isNew:true,items:[["Короп на мангалі","800 г"],["Картопля по-селянськи","400 г"],["Соус Часниковий","60 г"],["Соус Солодкий чилі","60 г"],["Лимон","свіжий"]]},
+ {name:"Сет «Врубай окуня»",kind:"set",price:1150,ppl:"2–3",kcal:1850,al:["риба","гірчиця"],items:[["Морський окунь","640 г"],["Кукурудза гриль","180 г"],["Томати гриль","100 г"],["Кабачок гриль","120 г"],["Лимон","50 г"],["Картопля по-селянськи","400 г"],["Соус Часниковий","60 г"],["Соус Лагідний","60 г"]]},
+ {name:"Сет «Ципа»",kind:"set",price:1270,ppl:"4",kcal:3900,al:["мед","соя","часник","яйця"],items:[["Курячі крильця","450 г"],["Стегно в медово-гірчичному","350 г"],["Ковбаска куряча з діжонською гірчицею","400 г"],["Картопля по-селянськи","400 г"],["Кукурудза гриль","135 г"],["Перець болгарський гриль","120 г"],["Кабачок гриль","80 г"],["Соус Тар-тар","60 г"],["Соус Медово-гірчичний","60 г"]]},
+ {name:"Сет «Ребра BBQ»",kind:"set",price:1380,ppl:"3–4",kcal:4220,al:["часник","яйця"],items:[["Ребра BBQ","900 г"],["Картопля по-селянськи","400 г"],["Кукурудза гриль","270 г"],["Цибуля синя гриль","170 г"],["Цибуля маринована","70 г"],["Соус Часниковий","60 г"],["Соус BBQ","60 г"]]},
+ {name:"Сет «Багаті теж плачуть»",kind:"set",price:1580,ppl:"4–5",kcal:2590,al:["часник","соя"],items:[["Шашлик з курячої грудинки","250 г"],["Шашлик зі свинної вирізки","250 г"],["Шашлик з телятини","250 г"],["Картопля по-селянськи","400 г"],["Кукурудза гриль","270 г"],["Перець болгарський гриль","160 г"],["Цибуля синя гриль","80 г"],["Перець чилі гриль","40 г"],["Халапеньйо","10 г"],["Цибуля маринована","100 г"],["Соус Аджика","60 г"],["Соус BBQ","60 г"]]},
+ {name:"Сет «Карпатський розгуляй»",kind:"set",price:1720,ppl:"6",kcal:3650,al:["гірчиця","лактоза","соя"],isNew:true,items:[["Свинна корейка","525 г"],["Шашлик з ошийка","250 г"],["Шашлик з курячої грудинки","260 г"],["Стегно в медово-гірчичному","280 г"],["Цибуля маринована","100 г"],["Овочі з мангалу","400 г"],["Соус Аджика","60 г"],["Соус Тар-тар","60 г"],["Картопля по-селянськи","400 г"]]},
+ {name:"Сет «Королівський»",kind:"set",price:1780,ppl:"4–6",kcal:4770,al:["часник","соя"],items:[["Шашлик з ошийка","430 г"],["Ребра BBQ","180 г"],["Львівські ребра","225 г"],["Ковбаска Баварська","100 г"],["Ковбаска шашлична з сиром","100 г"],["Ковбаска куряча з діжонською гірчицею","100 г"],["Люля-кебаб","3 шт · 225 г"],["Картопля по-селянськи","400 г"],["Овочі з мангалу","400 г"],["Цибуля маринована","70 г"],["Соус Лагідний","60 г"],["Соус Часниковий","60 г"]]},
+ {name:"Тарель з курячим шашликом",kind:"lunch",price:280,ppl:"1",kcal:null,al:null,isNew:true,items:[["Шашлик з курячої грудинки","140 г"],["Картопля по-селянськи","200 г"],["Лаваш","40 г"],["Цибуля маринована","25 г"],["Салат Грецький","220 г"],["Соус Часниковий","60 г"]]},
+ {name:"Мега бокс «Тайм-аут»",kind:"mega",price:2550,ppl:"8–10",kcal:12500,al:["глютен","соя","гірчиця","лактоза"],isNew:true,items:[["Ребра BBQ","630 г"],["Львівські ребра","550 г"],["Картопля по-селянськи","1500 г"],["Курячі крильця карамелізовані","1150 г"],["Кукурудза гриль","270 г"],["Цибуля синя гриль","170 г"],["Цибуля маринована","70 г"],["Соус Часниковий","60 г"],["Соус BBQ","60 г"],["Соус Лагідний","60 г"],["Пепсі","0,75 л × 2"]]},
+ {name:"Мега бокс «Патібокс»",kind:"mega",price:2900,ppl:"10",kcal:8400,al:["мед","часник","соя"],items:[["Курячі гомілки","950 г"],["Курячі крильця","700 г"],["Шашлик з телятини","250 г"],["Шашлик зі свинної вирізки","250 г"],["Шашлик з курячої грудинки","250 г"],["Ковбаска Баварська","100 г"],["Ковбаска шашлична з сиром","100 г"],["Ковбаска куряча з діжонською гірчицею","100 г"],["Картопля по-селянськи","800 г"],["Кукурудза гриль","270 г"],["Перець болгарський гриль","160 г"],["Цибуля синя гриль","80 г"],["Цибуля маринована","100 г"],["Соус BBQ","60 г"],["Соус Часниковий","60 г"],["Соус Аджика","60 г"],["Пепсі","0,75 л × 2"]]},
+ {name:"Мега бокс «Лий-Пий»",kind:"mega",price:4350,ppl:"15",kcal:11880,al:["мед","часник","соя"],items:[["Шашлик з ошийка","500 г"],["Шашлик з телятини","550 г"],["Шашлик з курячої грудинки","550 г"],["Ковбаска Баварська","300 г"],["Ковбаска шашлична з сиром","300 г"],["Ковбаска куряча з діжонською гірчицею","300 г"],["Люля-кебаб","6 шт · 450 г"],["Картопля по-селянськи","1500 г"],["Овочі з мангалу","2 порції · 800 г"],["Цибуля маринована","200 г"],["Лаваш","2 шт"],["Соус Аджика","60 г"],["Соус Медово-гірчичний","60 г"],["Соус Часниковий","60 г"],["Пепсі","0,75 л × 2"]]},
+ {name:"Мега бокс «На сабантуй»",kind:"mega",price:5600,ppl:"12–15",kcal:11650,al:["соя","часник","яйця","горіхи","лактоза"],items:[["Шашлик з ошийка","650 г"],["Шашлик з телятини","600 г"],["Шашлик з курячої грудинки","600 г"],["Шашлик зі свинної вирізки","650 г"],["Стегно в медово-гірчичному","650 г"],["Салат з квашеної капусти","3 порції · 600 г"],["Салат з квашених огірків","3 порції · 600 г"],["Печериці в медовому соусі","2 порції · 400 г"],["Печериці гриль","300 г"],["Кукурудза гриль","500 г"],["Картопля по-селянськи","1000 г"],["Цибуля маринована","140 г"],["Соус Тар-тар","2 шт"],["Соус Медово-гірчичний","2 шт"],["Соус BBQ","2 шт"],["Соус Часниковий","2 шт"]]}
+];
+
+const GROUPS = {
+  meat:{name:"Мʼясо з мангалу"}, raw:{name:"Мариноване мʼясо (сире)"}, set:{name:"Сети"}, mega:{name:"MEGA BOX"}, lunch:{name:"Ланчі"},
+  garnish:{name:"Гарніри"}, salad:{name:"Салати й закуски"}, sauce:{name:"Соуси"}, extra:{name:"Додатки"}, drink:{name:"Напої"}
+};
+const GROUP_ORDER=["meat","set","mega","lunch","raw","garnish","salad","sauce","extra","drink"];
+
+// ---------- data prep ----------
+const fixQuotes = s => s.replace(/[“"](.+?)[”"]/g,"«$1»").replace(/\s+\(\s*/g," (").replace(/\.\)/g,")");
+const ITEMS = RAW_ITEMS.map(it => {
+  let name = fixQuotes(it.name).replace("Шашлик з свинної","Шашлик зі свинної").replace("Шашлик з свиної","Шашлик зі свинячої");
+  if (it.g==="raw") name = name + " (маринад)";
+  name = name.replace(/ на Мангалі/,' на мангалі').replace("Овочі з Мангалу","Овочі з мангалу").replace("Болгарський Перець","Болгарський перець").replace("Мариновані Грибочки","Мариновані грибочки").replace("Мікс Квашенини","Мікс квашенини").replace("Соус Солодкий Чилі","Соус Солодкий чилі");
+  return {...it, id:"i"+it.id, name, kind:it.g};
+});
+SETS.forEach((s,i)=>{ s.id="s"+i; s.g=s.kind; s.unit = s.kind==="lunch" ? "порція" : ""; });
+const ALL = [...ITEMS, ...SETS];
+const BY_ID = Object.fromEntries(ALL.map(x=>[x.id,x]));
+const SET_LIKE = SETS.filter(s=>s.kind!=="lunch");
+const ALL_LABELS = [...new Set(SETS.flatMap(s=>s.items.map(i=>i[0])))];
+
+// ---------- utils ----------
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]} return a; };
+const sample = (a,n) => shuffle(a).slice(0,n);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uah = n => `${Math.round(n).toLocaleString("uk-UA")} ₴`;
+const pplWord = p => { const last = parseInt(String(p).split(/–/).pop()); return last===1?"особа":(last>=2&&last<=4?"особи":"осіб"); };
+
+// ---------- persistent progress ----------
+const KEY="miasorub-menu-trainer-v1";
+let S = {xp:0, m:{}, duelBest:0, rounds:0};
+try { const v = JSON.parse(localStorage.getItem(KEY)||"null"); if (v) S = {...S, ...v}; } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const mark = (id, ok) => { if(!id) return; const r = S.m[id] || (S.m[id]={c:0,w:0}); ok ? r.c++ : r.w++; };
+const mastered = id => { const r=S.m[id]; return r && r.c>=3 && r.c>r.w; };
+
+const LEVELS=[[0,"Новачок на кухні"],[120,"Стажер біля мангалу"],[350,"Помічник шашличника"],[750,"Шашличник"],[1300,"Майстер мангалу"],[2100,"Знавець меню"],[3200,"Гуру Мʼясоруба"]];
+function levelInfo(xp){
+  let i=0; while(i+1<LEVELS.length && xp>=LEVELS[i+1][0]) i++;
+  const cur=LEVELS[i][0], next=LEVELS[i+1]?LEVELS[i+1][0]:cur+1500;
+  return {name:LEVELS[i][1], idx:i, frac:Math.min(1,(xp-cur)/(next-cur)), toNext:next-xp, nextName:LEVELS[i+1]?.[1]};
+}
+function renderHeader(){
+  const L=levelInfo(S.xp);
+  $("#lvlName").textContent = `Рівень ${L.idx+1} · ${L.name}`;
+  $("#xpV").textContent = S.xp;
+  $("#learnV").textContent = `${ALL.filter(x=>mastered(x.id)).length}/${ALL.length}`;
+  const n=10, filled=L.frac*n;
+  $("#chunks").innerHTML = Array.from({length:n},(_,i)=>{
+    if (i+1<=filled) return `<i class="chunk on"></i>`;
+    if (i<filled) return `<i class="chunk part" style="--p:${Math.round((filled-i)*100)}%"></i>`;
+    return `<i class="chunk"></i>`;
+  }).join("");
+}
+
+// ---------- fact card ----------
+function priceLine(x){ return `<span class="price">${uah(x.price)}${x.unit?`<small>${esc(x.unit)}</small>`:""}</span>`; }
+function factCard(x){
+  const g = GROUPS[x.g]?.name || "";
+  let h = `<div class="ic"><div class="row"><span class="nm">${esc(x.name)}</span>${priceLine(x)}</div>`;
+  h += `<div class="meta">${esc(g)}${x.sub?` · ${esc(x.sub)}`:""}${x.ppl?` · рекомендовано на ${esc(x.ppl)} ${pplWord(x.ppl)}`:""}${x.kcal?` · ${x.kcal.toLocaleString("uk-UA")} ккал${x.items?" на весь сет":" / 100 г"}`:""}</div>`;
+  if (x.items) h += `<ul>${x.items.map(([l,a])=>`<li>${esc(l)} <span>${esc(a)}</span></li>`).join("")}</ul>`;
+  else if (x.desc) h += `<p class="meta" style="color:var(--ink)">${esc(x.desc)}</p>`;
+  if (x.ingr) h += `<div class="meta">Інгредієнти: ${esc(x.ingr)}</div>`;
+  if (x.minw) h += `<div class="meta">Мінімальне замовлення: ${x.minw} г</div>`;
+  if (x.al && x.al.length) h += `<div class="al">Алергени: ${esc(x.al.join(", "))}</div>`;
+  return h + `</div>`;
+}
+
+// ---------- question generators ----------
+function optionsFrom(correct, pool, n=4){
+  const others = shuffle([...new Set(pool.filter(v=>v!==correct))]).slice(0,n-1);
+  const opts = shuffle([correct, ...others]);
+  return {opts, ans:opts.indexOf(correct)};
+}
+function nearPrices(p){
+  const step = p>=1000?50:(p>=200?10:(p>=60?5:2));
+  const set = new Set(); let k=1;
+  while(set.size<6){ for (const d of [k,-k]) { const v=p+d*step*(1+rnd(2)); if(v>0&&v!==p) set.add(v);} k++; }
+  return [...set];
+}
+const Q = {
+  price(pool){
+    const x = pick(pool.filter(i=>i.price>0));
+    const peers = ALL.filter(i=>i.g===x.g && i.price!==x.price && (i.unit===x.unit)).map(i=>i.price);
+    const cand = [...new Set(peers)].length>=3 ? shuffle([...new Set(peers)]).slice(0,2).concat(nearPrices(x.price).slice(0,2)) : nearPrices(x.price);
+    const {opts,ans}=optionsFrom(x.price,[...new Set(cand)]);
+    return {type:"Ціна", text:`Скільки коштує «${x.name.replace(/[«»]/g,"")}»?`, sub:x.unit?`Ціна ${x.unit}`:(x.ppl?`Рекомендовано на ${x.ppl} ${pplWord(x.ppl)}`:""), opts:opts.map(uah), ans, about:x};
+  },
+  describe(pool){
+    const cands = pool.filter(i=>!i.items && i.desc && i.desc.length>30 && !/^Універсальний вибір|^Чудовий вибір для ваших/.test(i.desc));
+    const x = pick(cands);
+    let d = x.desc;
+    const words = x.name.replace(/[«»()]/g," ").split(/\s+/).filter(w=>w.length>3 && !/соус|салат|мангал/i.test(w));
+    words.forEach(w=>{ const stem=w.slice(0,Math.max(4,w.length-3)); d=d.replace(new RegExp(stem+"[а-яіїєґʼ’']*","gi"),"▢▢▢"); });
+    const peers = ITEMS.filter(i=>i.g===x.g && i.id!==x.id && i.name.split(" ")[0]!==x.name.split(" ")[0]).map(i=>i.name);
+    const pool2 = peers.length>=3?peers:ITEMS.filter(i=>i.id!==x.id).map(i=>i.name);
+    const {opts,ans}=optionsFrom(x.name,pool2);
+    return {type:"Впізнай за описом", text:"Про яку позицію цей опис?", quote:d, opts, ans, about:x};
+  },
+  allergen(pool){
+    const known = pool.concat(SET_LIKE).filter(i=>Array.isArray(i.al));
+    const all = [...new Set(known.flatMap(i=>i.al))];
+    for (let t=0;t<30;t++){
+      const a = pick(all);
+      const yes = known.filter(i=>i.al.includes(a)), no = known.filter(i=>!i.al.includes(a) && i.al.length>0 || (i.al.length===0));
+      if (!yes.length || no.length<3) continue;
+      const x = pick(yes); const opts = shuffle([x, ...sample(no.filter(i=>i.g===x.g).length>=3?no.filter(i=>i.g===x.g):no,3)]);
+      return {type:"Алергени", text:`У якій позиції є алерген «${a}»?`, sub:"Решта варіантів цього алергену не містять", opts:opts.map(o=>o.name), ans:opts.indexOf(x), about:x};
+    }
+    return Q.price(pool);
+  },
+  kcal(){
+    const pool = ITEMS.filter(i=>(i.g==="meat"||i.g==="raw") && i.kcal);
+    for (let t=0;t<30;t++){
+      const four = sample(pool,4); const ks = four.map(i=>i.kcal);
+      if (new Set(ks).size<4) continue;
+      const hi = Math.random()<.5; const target = hi?Math.max(...ks):Math.min(...ks);
+      const x = four.find(i=>i.kcal===target);
+      return {type:"Калорійність", text: hi?"Яка з цих страв найкалорійніша?":"Яка з цих страв найлегша за калоріями?", sub:"Порівнюємо ккал на 100 г", opts:four.map(i=>i.name), ans:four.indexOf(x), about:x, extra:four.map(i=>`${i.name}: ${i.kcal} ккал`).join(" · ")};
+    }
+  },
+  unit(){
+    const pool = ITEMS.filter(i=>i.g==="meat" && i.unit);
+    const special = pool.filter(i=>i.unit!=="за 100 г");
+    const x = Math.random()<.6 ? pick(special) : pick(pool);
+    const opts = ["за 100 г","за 120 г","за порцію 320 г","за 1 кг"];
+    return {type:"Одиниця ціни", text:`За яку вагу вказана ціна «${x.name}» (${uah(x.price)})?`, opts, ans:opts.indexOf(x.unit), about:x};
+  },
+  meatType(){
+    const pool = ITEMS.filter(i=>i.g==="meat" && i.sub);
+    const x = pick(pool); const opts = ["Свинина","Птиця","Телятина","Мікс","Риба"];
+    return {type:"Тип мʼяса", text:`До якої групи в меню належить «${x.name}»?`, opts, ans:opts.indexOf(x.sub), about:x};
+  },
+  setPeople(){
+    const x = pick(SETS.filter(s=>s.kind!=="lunch"));
+    const all = [...new Set(SET_LIKE.map(s=>s.ppl))];
+    const {opts,ans} = optionsFrom(x.ppl, all);
+    return {type:"Сети", text:`На скільки осіб рекомендовано ${x.name}?`, opts:opts.map(p=>`${p} ${pplWord(p)}`), ans, about:x};
+  },
+  setHas(){
+    const x = pick(SETS); const inSet = x.items.map(i=>i[0]);
+    const notIn = ALL_LABELS.filter(l=>!inSet.includes(l));
+    const neg = Math.random()<.45;
+    if (neg){
+      const c = pick(notIn); const opts = shuffle([c, ...sample(inSet,3)]);
+      return {type:"Склад сету", text:`Чого НЕМАЄ в складі: ${x.name}?`, opts, ans:opts.indexOf(c), about:x};
+    }
+    const c = pick(inSet); const opts = shuffle([c, ...sample(notIn,3)]);
+    return {type:"Склад сету", text:`Що входить до складу: ${x.name}?`, sub:"Тільки один варіант правильний", opts, ans:opts.indexOf(c), about:x};
+  },
+  setBy(){
+    for (let t=0;t<40;t++){
+      const x = pick(SETS); const clues = sample(x.items.map(i=>i[0]).filter(l=>!/Картопля|Пепсі|Цибуля маринована/.test(l)),3);
+      if (clues.length<3) continue;
+      const others = SETS.filter(s=>s!==x && !clues.every(c=>s.items.some(i=>i[0]===c)));
+      if (others.length<3) continue;
+      const opts = shuffle([x, ...sample(others,3)]);
+      return {type:"Впізнай сет", text:"Який сет містить усі ці позиції?", tags:clues, opts:opts.map(o=>o.name), ans:opts.indexOf(x), about:x};
+    }
+  },
+  cheapest(){
+    for (let t=0;t<30;t++){
+      const kind = Math.random()<.75?"set":"mega";
+      const four = sample(SETS.filter(s=>s.kind===kind),4);
+      if (four.length<4 || new Set(four.map(s=>s.price)).size<4) continue;
+      const hi = Math.random()<.5; const target = hi?Math.max(...four.map(s=>s.price)):Math.min(...four.map(s=>s.price));
+      const x = four.find(s=>s.price===target);
+      return {type:"Ціни сетів", text: hi?"Який з цих варіантів найдорожчий?":"Який з цих варіантів найдешевший?", opts:four.map(s=>s.name), ans:four.indexOf(x), about:x, extra:four.map(s=>`${s.name}: ${uah(s.price)}`).join(" · ")};
+    }
+  }
+};
+
+const TOPICS = {
+  compo: {name:"Склад сетів і страв", gens:{setHas:5,setBy:4,setPeople:1,describe:3}, pool:()=>ALL},
+  all:   {name:"Усе меню", gens:{price:3,describe:2,allergen:2,kcal:1,unit:1,meatType:1,setPeople:1,setHas:3,setBy:2,cheapest:1}, pool:()=>ALL},
+  meat:  {name:"Мʼясо", gens:{price:4,describe:3,allergen:2,kcal:2,unit:2,meatType:2}, pool:()=>ITEMS.filter(i=>i.g==="meat"||i.g==="raw")},
+  sets:  {name:"Сети й боксы", gens:{price:3,setPeople:2,setHas:4,setBy:3,cheapest:2,allergen:1}, pool:()=>SETS},
+  sides: {name:"Гарніри й салати", gens:{price:4,describe:4,allergen:2}, pool:()=>ITEMS.filter(i=>["garnish","salad","extra"].includes(i.g))},
+  sauce: {name:"Соуси й напої", gens:{price:3,describe:3,allergen:1}, pool:()=>ITEMS.filter(i=>["sauce","drink"].includes(i.g))},
+  allergen:{name:"Алергени", gens:{allergen:1}, pool:()=>ITEMS}
+};
+TOPICS.allergen.name = "Алергени";
+TOPICS.sets.name = "Сети й мега-бокси";
+if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function makeQuestion(topic, recent){
+  const T = TOPICS[topic]; const pool = T.pool();
+  const bag = Object.entries(T.gens).flatMap(([k,w])=>Array(w).fill(k));
+  for (let t=0;t<25;t++){
+    const g = pick(bag); const q = Q[g](pool);
+    if (!q || q.ans<0 || new Set(q.opts).size!==q.opts.length) continue;
+    const sig = g+q.about.id;
+    if (recent.has(sig) && t<20) continue;
+    recent.add(sig); return q;
+  }
+  return Q.price(ALL);
+}
+
+// ---------- coach: Шефиня Оксана ----------
+const COACH = {
+  hello:[
+    "Сонце, меню само себе не вивчить. А ти вивчиш, бо ти в мене розумниця. Погнали!",
+    "Я двадцять років біля мангалу і досі не обпеклась. Бо знаю, що в мене в руках. І ти будеш знати.",
+    "Кава є? Настрій є? Значить, готова вивчити ціни. Решта дрібниці.",
+    "Гість питає, що в сеті «Королівський», а ти відповідаєш, не моргнувши. Отака мета на сьогодні.",
+    "Сильна жінка не та, що підіймає ящик ребер. Хоча й це теж. Сильна та, що знає, скільки в ньому грамів.",
+    "Не треба вчити все за раз. Один раунд у день, і через тиждень ти тут королева."
+  ],
+  ok:[
+    "О! Оце моя дівчинка!","Бачиш? А казала, що не запамʼятаєш.","Правильно. Можеш поправити корону.","Як по маслу. Часниковому.",
+    "Отак! Хто тут шеф? Ти тут шеф.","Влучно, як шампур у ребро.","Розумна, красива, ще й ціни знаєш. Небезпечне поєднання.",
+    "Так тримати! Мангал аплодує стоячи."
+  ],
+  streak:[
+    "Три поспіль! Жар піднявся, досвід множиться. Не зупиняйся, красуне.",
+    "Ти на вогні! Це не комплімент, це статистика.","Серія росте, як черга в пʼятницю ввечері. Тримай темп!",
+    "Ще трохи, і я сама в тебе вчитимусь."
+  ],
+  bad:[
+    "Нічого страшного. Я колись Пепсі з Сандорою переплутала. На весіллі.",
+    "Ой, мимо. Подивись склад нижче, і наступного разу ти його зробиш.",
+    "Помилка це просто мʼясо, яке ще не просмажилось. Дожаримо!",
+    "Видихни. Сильні жінки теж помиляються, просто ненадовго.",
+    "Не біда, сонечко. Прочитай картку, запамʼятай одну деталь і йдемо далі.",
+    "Майже! Гість би й не помітив. Але я помітила, бо я Оксана."
+  ],
+  end:[[10,"Десять з десяти! Сідай на моє місце, а я піду на каву. Заслужила, королево."],
+       [8,"Майже ідеально! Ще пару раундів, і гості питатимуть тільки тебе."],
+       [5,"Половина вже в голові. Друга половина в розборі нижче. Глянь і бери реванш!"],
+       [0,"Так, сонце, сьогодні мангал ще розгорається. Відкрий шпаргалку на пʼять хвилин і повертайся. Я в тебе вірю."]],
+  build:{perfect:["Сет зібрано так, що хоч на вітрину. Ти машина! Красива машина.","Ідеально. Кухня може спати спокійно."],
+         part:["Майже. Пунктиром я позначила, що ти забула. Не сварю, просто запамʼятай.","Зайве в сеті як зайвий кавалер на побаченні. Прибираємо і пробуємо ще."]},
+  duelLose:["Гру завершено, але не тебе. Ще раунд?","Ну то нічого. Ціни теж іноді поводяться непередбачувано. Ще раз!"],
+  study:"Не читай усе підряд. Візьми один розділ, переверни кожну картку і назви вголос ціну, перш ніж дивитись. Так запамʼятовується вдвічі швидше."
+};
+function coach(text, mini){ return `<div class="coach${mini?" mini":""}"><div class="ava" aria-hidden="true">О</div><div class="bubble"><b>Шефиня Оксана</b>${esc(text)}</div></div>`; }
+
+// ---------- screens ----------
+let keyHandler = null;
+document.addEventListener("keydown", e=>{ if (keyHandler) keyHandler(e); });
+function show(html){ keyHandler=null; $("#screen").innerHTML = html; window.scrollTo({top:0}); renderHeader(); }
+
+const ICONS = {
+  quiz:`<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="36" x2="40" y2="8"/><rect x="11" y="22" width="9" height="9" rx="2.5" transform="rotate(-38 15.5 26.5)" fill="currentColor" stroke="none" opacity=".9"/><rect x="21" y="14.5" width="9" height="9" rx="2.5" transform="rotate(-38 25.5 19)" fill="currentColor" stroke="none" opacity=".55"/><rect x="30" y="7.5" width="7" height="7" rx="2" transform="rotate(-38 33.5 11)" fill="currentColor" stroke="none" opacity=".9"/></svg>`,
+  study:`<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="7" y="9" width="22" height="28" rx="4"/><path d="M15 6h18a4 4 0 0 1 4 4v24"/><path d="M12 17h12M12 23h12M12 29h7" stroke-linecap="round"/></svg>`,
+  duel:`<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M22 6v32M8 14h28"/><path d="M8 14l-5 11a5 5 0 0 0 10 0zM36 14l-5 11a5 5 0 0 0 10 0z" stroke-linejoin="round"/><path d="M15 38h14"/></svg>`,
+  build:`<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 17h32l-3 19H9z"/><path d="M13 17l5-10M31 17l-5-10" stroke-linecap="round"/><path d="M16 24v6M22 24v6M28 24v6" stroke-linecap="round"/></svg>`
+};
+
+function home(){
+  const groups = GROUP_ORDER.map(g=>{ const xs=ALL.filter(x=>x.g===g); return {g,n:xs.length,m:xs.filter(x=>mastered(x.id)).length}; }).filter(r=>r.n);
+  const meat = ITEMS.filter(i=>i.g==="meat");
+  const priciest = [...SETS].sort((a,b)=>b.price-a.price)[0];
+  show(`
+  <section class="hero">
+    <span class="eyebrow">Тернопіль · ${ALL.length} позицій</span>
+    <h2>Вивчи меню так, щоб відповідати гостю без шпаргалки</h2>
+    <p>Ціни, склад сетів, алергени і ваги порцій. Відповідай правильно, набирай досвід і нанизуй шматки на шампур.</p>
+  </section>
+  ${coach(pick(COACH.hello))}
+  <div class="modes">
+    <button class="mode primary" data-go="quizSetup">${ICONS.quiz}<h3>Вікторина</h3><span>10 питань з меню. Серія правильних відповідей розпалює жар і множить досвід.</span></button>
+    <button class="mode" data-go="study">${ICONS.study}<h3>Шпаргалка</h3><span>Картки з усіма позиціями. Натисни, щоб перевернути й побачити ціну та склад.</span></button>
+    <button class="mode" data-go="duel">${ICONS.duel}<h3>Що дорожче?</h3><span>Дві позиції, обери дорожчу. Гра триває до першої помилки.</span></button>
+    <button class="mode" data-go="build">${ICONS.build}<h3>Збери сет</h3><span>Познач усе, що входить у сет, і нічого зайвого.</span></button>
+  </div>
+  <div class="section-h"><h3>Що вже вивчено</h3><span class="meta">Позиція вивчена після 3 правильних відповідей</span></div>
+  <div class="mastery">${groups.map(r=>`<div class="mrow"><span>${GROUPS[r.g].name}</span><span class="mbar"><i style="width:${r.n?Math.round(r.m/r.n*100):0}%"></i></span><span class="mono">${r.m}/${r.n}</span></div>`).join("")}</div>
+  <div class="section-h"><h3>Варто знати напамʼять</h3></div>
+  <div class="facts">
+    <div class="fact"><span class="mono">100 г</span><small>Ціни мʼяса з мангалу вказані за 100 г, ковбаски за 120 г</small></div>
+    <div class="fact"><span class="mono">320 г</span><small>Порція люля-кебабу: з лавашем, маринованою цибулею й аджикою</small></div>
+    <div class="fact"><span class="mono">600 г</span><small>Мінімальне замовлення коропа, окуня від 300 г</small></div>
+    <div class="fact"><span class="mono">40 ₴</span><small>Усі ${ITEMS.filter(i=>i.g==="sauce").length} соусів коштують однаково</small></div>
+    <div class="fact"><span class="mono">${uah(Math.max(...meat.filter(i=>i.unit==="за 100 г").map(i=>i.price)))}</span><small>Найдорожче мʼясо за 100 г: шашлик з телятини</small></div>
+    <div class="fact"><span class="mono">${uah(priciest.price)}</span><small>${esc(priciest.name)}, на ${priciest.ppl} осіб</small></div>
+  </div>`);
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>({quizSetup,study,duel,build}[b.dataset.go])());
+}
+
+// ----- quiz -----
+let quizTopic = "compo";
+function quizSetup(){
+  show(`<div class="bar"><button class="back" id="bk">← Меню</button></div>
+  <div class="card">
+    <span class="qtype">Вікторина</span>
+    <h2 style="font-size:24px">Обери тему</h2>
+    <div class="chips" id="tp">${Object.entries(TOPICS).map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${k===quizTopic}">${t.name}</button>`).join("")}</div>
+    <p class="meta" style="margin:0">10 питань. За правильну відповідь 10 досвіду, кожні 3 поспіль додають +50% (жар). Відповідати можна клавішами 1–4.</p>
+    <div><button class="btn" id="go">Почати</button></div>
+  </div>
+  ${coach("Почни з теми «Склад сетів і страв». Сети це половина замовлень, а склад у них повторюється: картопля по-селянськи, маринована цибуля, соус. Запамʼятай, чим сети відрізняються, і решта ляже сама.",true)}`);
+  $("#bk").onclick=home;
+  document.querySelectorAll("#tp .chip").forEach(c=>c.onclick=()=>{quizTopic=c.dataset.k;document.querySelectorAll("#tp .chip").forEach(x=>x.setAttribute("aria-pressed",x===c));});
+  $("#go").onclick=()=>quiz(quizTopic);
+}
+function quiz(topic){
+  const N=10, recent=new Set();
+  const R = {i:0, streak:0, best:0, xp:0, res:[], mistakes:[]};
+  const next = () => { R.i<N ? ask(makeQuestion(topic,recent)) : finish(); };
+  function ask(q){
+    const heat = Math.floor(R.streak/3);
+    show(`<div class="qhead"><button class="back" id="bk">← Вийти</button>
+      <div class="pips">${Array.from({length:N},(_,i)=>`<i class="pip ${R.res[i]===true?"ok":R.res[i]===false?"bad":i===R.i?"cur":""}"></i>`).join("")}</div>
+      <span class="heat ${heat?"hot":""}">жар ×${(1+heat*.5).toFixed(1).replace(".0","")}</span></div>
+    <div class="card" id="qc">
+      <span class="qtype">${esc(q.type)} · ${R.i+1}/${N}</span>
+      <div class="qtext">${esc(q.text)}</div>
+      ${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:""}
+      ${q.quote?`<blockquote class="desc">${esc(q.quote)}</blockquote>`:""}
+      ${q.tags?`<div class="tags">${q.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="ex"></div>
+    </div>`);
+    $("#bk").onclick=home;
+    const btns=[...document.querySelectorAll(".opt")];
+    let done=false;
+    const answer = i => {
+      if (done) return; done=true;
+      const ok = i===q.ans;
+      btns.forEach((b,j)=>{ b.disabled=true; if(j===q.ans) b.classList.add("ok"); else if(j===i) b.classList.add("bad"); else b.classList.add("dim"); });
+      R.res[R.i]=ok; mark(q.about.id, ok);
+      let gain=0;
+      if (ok){ R.streak++; R.best=Math.max(R.best,R.streak); gain=Math.round(10*(1+Math.floor((R.streak-1)/3)*.5)); R.xp+=gain; S.xp+=gain; $("#qc").classList.add("pop"); }
+      else { R.streak=0; R.mistakes.push(q); $("#qc").classList.add("shake"); }
+      save(); renderHeader();
+      const said = ok ? (R.streak>0 && R.streak%3===0 ? pick(COACH.streak) : pick(COACH.ok)) : pick(COACH.bad);
+      $("#ex").innerHTML = coach(said,true) + `<div class="explain" style="margin-top:10px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b class="verdict ${ok?"ok":"bad"}">${ok?"Правильно":"Не зовсім"}</b>${ok?`<span class="gain">+${gain} досвіду</span>`:`<span class="meta">Правильна відповідь: ${esc(q.opts[q.ans])}</span>`}</div>
+        ${q.extra?`<div class="meta">${esc(q.extra)}</div>`:""}${factCard(q.about)}</div>
+        <div style="margin-top:12px"><button class="btn" id="nx">${R.i+1<N?"Далі":"Результат"} →</button></div>`;
+      $("#nx").focus({preventScroll:true});
+      $("#nx").onclick=()=>{R.i++; next();};
+      $("#ex").scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    btns.forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+    keyHandler = e => { const n=+e.key; if(!done && n>=1 && n<=q.opts.length) answer(n-1); };
+  }
+  function finish(){
+    const ok = R.res.filter(Boolean).length;
+    S.rounds++; const bonus = ok===N?50:0; S.xp+=bonus; save();
+    const verdict = ok===N?"Ідеально. Можна ставати на касу":ok>=8?"Дуже добре, ще трохи практики":ok>=5?"Непогано, повтори помилки нижче":"Варто ще погортати шпаргалку";
+    show(`<div class="bar"><button class="back" id="bk">← Меню</button></div>
+    <div class="card result">
+      <span class="qtype">${esc(TOPICS[topic].name)} · результат</span>
+      <div class="big mono">${ok}/${N}</div>
+      <h2 style="font-size:22px">${verdict}</h2>
+      <div class="facts"><div class="fact"><span class="mono">+${R.xp+bonus}</span><small>досвіду${bonus?" (з бонусом за 10/10)":""}</small></div><div class="fact"><span class="mono">${R.best}</span><small>найдовша серія</small></div><div class="fact"><span class="mono">${ALL.filter(x=>mastered(x.id)).length}</span><small>позицій вивчено загалом</small></div></div>
+      ${coach(COACH.end.find(([n])=>ok>=n)[1])}
+      <div class="bar"><button class="btn" id="again">Ще раунд</button><button class="btn ghost" id="other">Інша тема</button></div>
+    </div>
+    ${R.mistakes.length?`<div class="section-h"><h3>Розбір помилок</h3></div><div class="mist">${R.mistakes.map(q=>`<div class="card"><div class="meta">${esc(q.text)} → <b style="color:var(--ok)">${esc(q.opts[q.ans])}</b></div>${factCard(q.about)}</div>`).join("")}</div>`:""}`);
+    $("#bk").onclick=home; $("#again").onclick=()=>quiz(topic); $("#other").onclick=quizSetup;
+  }
+  next();
+}
+
+// ----- study -----
+let studyGroup="meat";
+function study(){
+  const groups = GROUP_ORDER.filter(g=>ALL.some(x=>x.g===g));
+  const xs = ALL.filter(x=>x.g===studyGroup);
+  show(`<div class="bar"><button class="back" id="bk">← Меню</button></div>
+  <div class="section-h"><h2 style="font-size:24px">Шпаргалка</h2><span class="meta">Натисни на картку, щоб перевернути</span></div>
+  ${coach(COACH.study,true)}
+  <div class="chips" id="gp">${groups.map(g=>`<button class="chip" data-g="${g}" aria-pressed="${g===studyGroup}">${GROUPS[g].name}</button>`).join("")}</div>
+  <div class="grid">${xs.map(x=>`<button class="flip" data-id="${x.id}" aria-label="${esc(x.name)}: показати деталі"><div class="inner">
+    <div class="face front"><div style="display:flex;gap:6px;flex-wrap:wrap">${x.sub?`<span class="badge">${esc(x.sub)}</span>`:""}${x.isNew||x.new?`<span class="badge new">новинка</span>`:""}${mastered(x.id)?`<span class="badge ok">вивчено</span>`:""}</div>
+      <span class="nm">${esc(x.name)}</span><span class="hint">${x.ppl?`на ${x.ppl} ${pplWord(x.ppl)} · `:""}перевернути →</span></div>
+    <div class="face back">${factCard(x)}</div></div></button>`).join("")}</div>`);
+  $("#bk").onclick=home;
+  document.querySelectorAll("#gp .chip").forEach(c=>c.onclick=()=>{studyGroup=c.dataset.g; study();});
+  document.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("open"));
+}
+
+// ----- duel: which is pricier -----
+function duelPools(){
+  return [
+    {name:"сети", xs:SETS},
+    {name:"мʼясо за 100 г", xs:ITEMS.filter(i=>i.g==="meat"&&i.unit==="за 100 г")},
+    {name:"гарніри за 100 г", xs:ITEMS.filter(i=>i.g==="garnish"&&i.unit)},
+    {name:"порційні позиції", xs:ITEMS.filter(i=>["salad","extra","drink"].includes(i.g)||(i.g==="garnish"&&!i.unit)||(i.g==="meat"&&i.unit.includes("порцію")))},
+    {name:"мариноване мʼясо", xs:ITEMS.filter(i=>i.g==="raw")}
+  ];
+}
+function duel(){
+  let streak=0;
+  const round = () => {
+    let P,a,b;
+    for(let t=0;t<50;t++){ P=pick(duelPools()); [a,b]=sample(P.xs,2); if(a&&b&&a.price!==b.price) break; }
+    show(`<div class="qhead"><button class="back" id="bk">← Меню</button><span class="heat ${streak>=3?"hot":""}">серія ${streak} · рекорд ${S.duelBest}</span></div>
+      <div class="card"><span class="qtype">Що дорожче? · ${esc(P.name)}</span><div class="qtext">Обери позицію з вищою ціною</div>
+      <div class="duel">${[a,b].map((x,i)=>`<button class="dcard" data-i="${i}"><span class="eyebrow">${esc(GROUPS[x.g].name)}${x.unit?` · ${esc(x.unit)}`:""}</span><span class="nm">${esc(x.name)}</span>${x.ppl?`<span class="meta">на ${x.ppl} ${pplWord(x.ppl)}</span>`:""}<span class="reveal"></span></button>`).join("")}</div>
+      <div id="ex"></div></div>`);
+    $("#bk").onclick=home;
+    const cards=[...document.querySelectorAll(".dcard")]; let done=false;
+    const choose = i => {
+      if(done) return; done=true;
+      const pair=[a,b], win = a.price>b.price?0:1, ok = i===win;
+      cards.forEach((c,j)=>{c.disabled=true; c.querySelector(".reveal").textContent=uah(pair[j].price); if(j===i) c.classList.add(ok?"ok":"bad"); else if(j===win) c.classList.add("ok");});
+      mark(a.id,ok); mark(b.id,ok);
+      if(ok){ streak++; S.xp+=5; }
+      const newBest = streak>S.duelBest; if(newBest) S.duelBest=streak; save(); renderHeader();
+      $("#ex").innerHTML = ok
+        ? `<div class="explain"><b class="verdict ok">Так, різниця ${uah(Math.abs(a.price-b.price))}</b><span class="gain">+5 досвіду</span></div><div style="margin-top:12px"><button class="btn" id="nx">Далі →</button></div>`
+        : `${coach(newBest&&streak>0?"Новий рекорд! Я ж казала, що ти зможеш. Записую в легенди кухні.":pick(COACH.duelLose),true)}<div class="explain" style="margin-top:10px"><b class="verdict bad">Гру завершено: серія ${streak}</b>${newBest?"":`<span class="meta">Рекорд: ${S.duelBest}</span>`}</div><div class="bar" style="margin-top:12px"><button class="btn" id="nx">Ще раз</button><button class="btn ghost" id="hm">До меню</button></div>`;
+      $("#nx").focus({preventScroll:true});
+      $("#nx").onclick=()=>{ if(!ok) streak=0; round(); };
+      if(!ok) $("#hm").onclick=home;
+    };
+    cards.forEach(c=>c.onclick=()=>choose(+c.dataset.i));
+    keyHandler = e => { if(e.key==="1"||e.key==="ArrowLeft") choose(0); if(e.key==="2"||e.key==="ArrowRight") choose(1); };
+  };
+  round();
+}
+
+// ----- build a set -----
+function build(){
+  const x = pick(SETS);
+  const inSet = x.items.map(i=>i[0]);
+  const distract = sample(ALL_LABELS.filter(l=>!inSet.includes(l)), Math.max(5, Math.round(inSet.length*.7)));
+  const tiles = shuffle([...inSet, ...distract]);
+  const picked = new Set();
+  show(`<div class="bar"><button class="back" id="bk">← Меню</button></div>
+  <div class="card">
+    <span class="qtype">Збери сет</span>
+    <div class="qtext">${esc(x.name)}</div>
+    <div class="qsub">${uah(x.price)} · рекомендовано на ${x.ppl} ${pplWord(x.ppl)} · у складі ${inSet.length} позицій</div>
+    <div class="tiles" id="tl">${tiles.map((l,i)=>`<button class="tile" data-i="${i}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>
+    <div class="bar"><button class="btn" id="chk">Перевірити</button><span class="meta" id="cnt">Обрано 0 з ${inSet.length}</span></div>
+    <div id="ex"></div>
+  </div>`);
+  $("#bk").onclick=home;
+  const tl=[...document.querySelectorAll(".tile")];
+  tl.forEach(t=>t.onclick=()=>{ const i=+t.dataset.i; picked.has(i)?picked.delete(i):picked.add(i); t.setAttribute("aria-pressed",picked.has(i)); $("#cnt").textContent=`Обрано ${picked.size} з ${inSet.length}`; });
+  $("#chk").onclick=()=>{
+    let hit=0, wrong=0;
+    tl.forEach((t,i)=>{ t.disabled=true; t.setAttribute("aria-pressed","false"); const should=inSet.includes(tiles[i]);
+      if(picked.has(i)&&should){t.classList.add("ok");hit++;} else if(picked.has(i)){t.classList.add("bad");wrong++;} else if(should) t.classList.add("miss"); });
+    const perfect = hit===inSet.length && !wrong;
+    const gain = Math.max(0, hit*3 - wrong*3) + (perfect?20:0);
+    S.xp+=gain; mark(x.id, perfect); save(); renderHeader();
+    $("#chk").disabled=true;
+    $("#ex").innerHTML = `<div class="legend"><span><i style="background:var(--ok-bg);border:1.5px solid var(--ok)"></i>вгадано</span><span><i style="border:1.5px dashed var(--ok)"></i>пропущено</span><span><i style="background:var(--bad-bg);border:1.5px solid var(--bad)"></i>зайве</span></div>
+    <div style="margin-top:10px">${coach(pick(perfect?COACH.build.perfect:COACH.build.part),true)}</div>
+    <div class="explain" style="margin-top:10px"><b class="verdict ${perfect?"ok":"bad"}">${perfect?"Сет зібрано ідеально":`Вгадано ${hit} з ${inSet.length}, зайвих ${wrong}`}</b><span class="gain">+${gain} досвіду</span>${factCard(x)}</div>
+    <div class="bar" style="margin-top:12px"><button class="btn" id="nx">Наступний сет →</button><button class="btn ghost" id="hm">До меню</button></div>`;
+    $("#nx").onclick=build; $("#hm").onclick=home; $("#nx").focus({preventScroll:true});
+  };
+}
+
+home();
+</script>
+
+</body>
+</html>
