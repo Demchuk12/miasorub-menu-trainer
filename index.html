@@ -394,6 +394,10 @@ body{transition:background-color .4s,color .4s}
 @keyframes pFill{from{width:0}}
 @media (prefers-reduced-motion:reduce){#party *{animation:none!important}#party{animation:none}}
 
+.cheer{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;
+  font-family:var(--f-script);font-size:26px;color:#fff;padding:6px 18px;border-radius:999px;background:var(--grad);
+  box-shadow:0 12px 26px -10px var(--glow);animation:cheer 1.25s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-60%) scale(.4) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-110%) scale(1.12) rotate(3deg)}30%{transform:translate(-50%,-110%) scale(1) rotate(-2deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-210%) scale(.9) rotate(2deg)}}
 #screen.enter > .shake{animation:shake .4s;animation-delay:0s}
 #screen.enter > .pop{animation:pop .35s;animation-delay:0s}
 
@@ -487,15 +491,29 @@ function levelInfo(xp){
 }
 // ---------- full-screen celebration for a correct answer ----------
 const PARTY_SUBS = ["Корона вже майже на тобі","Мангал пишається тобою","Гості аплодують стоячи","Шефиня Оксана задоволена","Ще трохи, і трон твій","Красуня і розумниця"];
+// Big end-of-round headlines, by result
+const PARTY_TITLES = {
+  top:["Ти така молодець, ти все ближче до м’ясної королеви!","Королева мангалу в будівлі!","Корона сама до тебе котиться!","Шашлики тремтять від твоїх знань!","Ти не вчиш меню, ти його приручаєш!","М’ясна королева вже готує тобі трон!","Розумна, красива і знає всі сети. Небезпечно!"],
+  mid:["Майже королева! Ще пару раундів, і корона твоя","Жар є, тепер додамо вогню!","Ти вже наполовину м’ясна королева!","Шампур нанизується, королево!"],
+  low:["Королеви теж починали з помилок!","Мангал розгорається, а ти разом з ним!","Не здавайся, красуне, корона чекає!"]
+};
+// Short pop-ups for each correct answer
+const CHEERS = ["Оце так!","Розумничка!","Влучно!","Королівська відповідь!","Ням, правильно!","Шеф цілує пальчики!","Як по маслу!","Вогонь!","Ти зірка мангалу!","Ще одне сердечко в корону!"];
+function cheer(text, el){
+  const t = document.createElement("div"); t.className = "cheer"; t.textContent = text;
+  const r = el ? el.getBoundingClientRect() : {left:innerWidth/2,width:0,top:innerHeight/2};
+  t.style.left = Math.max(90, Math.min(innerWidth-90, r.left + r.width/2)) + "px"; t.style.top = (r.top - 8) + "px";
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 1300);
+}
 let partyTimer = null, partyRaf = null;
 function celebrate(o = {}){
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   closeParty(true);
   const L = levelInfo(S.xp);
   const big = (o.streak||0) >= 3 && o.streak % 3 === 0;
-  const sub = big ? `${o.streak} поспіль! Ти просто вогонь` : pick(PARTY_SUBS);
+  const sub = o.sub || (big ? `${o.streak} поспіль! Ти просто вогонь` : pick(PARTY_SUBS));
   const toQueen = L.nextName ? `ще ${L.toNext} досвіду до «${L.nextName}»` : "ти вже м’ясна королева";
-  const words = "Ти така молодець, ти все ближче до м’ясної королеви!".split(" ");
+  const words = (o.title || "Ти така молодець, ти все ближче до м’ясної королеви!").split(" ");
   const el = document.createElement("div");
   el.id = "party"; el.className = big ? "big" : "";
   el.setAttribute("role","status");
@@ -504,7 +522,7 @@ function celebrate(o = {}){
       <svg class="p-crown" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="pcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD36E"/><stop offset="1" stop-color="#FF8A4C"/></linearGradient></defs>
         <path d="M10 70 L4 18 L34 42 L60 6 L86 42 L116 18 L110 70 Z" fill="url(#pcg)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
         <circle cx="60" cy="50" r="8" fill="#FF5E9E" stroke="#fff" stroke-width="3"/><circle cx="30" cy="56" r="5" fill="#fff"/><circle cx="90" cy="56" r="5" fill="#fff"/></svg>
-      <div class="p-gain">+${o.gain||10} досвіду${big?" · жар!":""}</div>
+      <div class="p-gain">${o.badge ? esc(o.badge) : `+${o.gain||10} досвіду${big?" · жар!":""}`}</div>
       <h2 class="p-title">${words.map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join(" ")}</h2>
       <div class="p-sub">${esc(sub)}</div>
       <div class="p-queen"><i style="--q:${Math.round(L.frac*100)}%"></i><span>${esc(toQueen)}</span></div>
@@ -513,7 +531,7 @@ function celebrate(o = {}){
   const close = e => { if (e) { e.preventDefault(); e.stopPropagation(); } closeParty(); };
   el.addEventListener("pointerdown", close);
   document.addEventListener("keydown", partyKey, true);
-  partyTimer = setTimeout(closeParty, big ? 2600 : 2100);
+  partyTimer = setTimeout(closeParty, o.ms || (big ? 2600 : 2100));
   if (!reduce) runConfetti(el.querySelector("canvas"), big);
   try { navigator.vibrate && navigator.vibrate(big ? [30,40,30,40,60] : 35); } catch(e){}
 }
@@ -864,7 +882,7 @@ function quiz(topic){
       btns.forEach((b,j)=>{ b.disabled=true; if(j===q.ans) b.classList.add("ok"); else if(j===i) b.classList.add("bad"); else b.classList.add("dim"); });
       R.res[R.i]=ok; mark(q.about.id, ok);
       let gain=0;
-      if (ok){ R.streak++; R.best=Math.max(R.best,R.streak); gain=Math.round(10*(1+Math.floor((R.streak-1)/3)*.5)); R.xp+=gain; S.xp+=gain; $("#qc").classList.add("pop"); burst($("#qc .opt.ok")||$("#qc"), R.streak%3===0?26:16); celebrate({streak:R.streak, gain}); }
+      if (ok){ R.streak++; R.best=Math.max(R.best,R.streak); gain=Math.round(10*(1+Math.floor((R.streak-1)/3)*.5)); R.xp+=gain; S.xp+=gain; $("#qc").classList.add("pop"); burst($("#qc .opt.ok")||$("#qc"), R.streak%3===0?26:16); cheer(R.streak>=3&&R.streak%3===0?`${R.streak} поспіль! Жар!`:pick(CHEERS), $("#qc .opt.ok")); }
       else { R.streak=0; R.mistakes.push(q); $("#qc").classList.add("shake"); }
       save(); renderHeader();
       const said = ok ? (R.streak>0 && R.streak%3===0 ? pick(COACH.streak) : pick(COACH.ok)) : pick(COACH.bad);
@@ -893,6 +911,9 @@ function quiz(topic){
     </div>
     ${R.mistakes.length?`<div class="section-h"><h3>Розбір помилок</h3></div><div class="mist">${R.mistakes.map(q=>`<div class="card"><div class="meta">${esc(q.text)} → <b style="color:var(--ok)">${esc(q.opts[q.ans])}</b></div>${factCard(q.about)}</div>`).join("")}</div>`:""}`);
     $("#bk").onclick=home; $("#again").onclick=()=>quiz(topic); $("#other").onclick=quizSetup;
+    const tier = ok>=8 ? "top" : ok>=5 ? "mid" : "low";
+    celebrate({title: ok===N ? "Десять з десяти! М’ясна королева, це ти!" : pick(PARTY_TITLES[tier]), badge:`${ok} з ${N} · +${R.xp+bonus} досвіду`,
+      sub: ok===N ? "Корона твоя, тримай її рівно" : R.best>=3 ? `Найдовша серія: ${R.best} поспіль` : pick(PARTY_SUBS), streak: ok>=8?3:0, ms:3600});
   }
   next();
 }
@@ -941,12 +962,13 @@ function duel(){
       const pair=[a,b], win = a.price>b.price?0:1, ok = i===win;
       cards.forEach((c,j)=>{c.disabled=true; c.querySelector(".reveal").textContent=uah(pair[j].price); if(j===i) c.classList.add(ok?"ok":"bad"); else if(j===win) c.classList.add("ok");});
       mark(a.id,ok); mark(b.id,ok);
-      if(ok){ streak++; S.xp+=5; burst(cards[i], 12); celebrate({streak, gain:5}); }
+      if(ok){ streak++; S.xp+=5; burst(cards[i], 12); cheer(pick(CHEERS), cards[i]); }
       const newBest = streak>S.duelBest; if(newBest) S.duelBest=streak; save(); renderHeader();
       $("#ex").innerHTML = ok
         ? `<div class="explain"><b class="verdict ok">Так, різниця ${uah(Math.abs(a.price-b.price))}</b><span class="gain">+5 досвіду</span></div><div style="margin-top:12px"><button class="btn" id="nx">Далі →</button></div>`
         : `${coach(newBest&&streak>0?"Новий рекорд! Я ж казала, що ти зможеш. Записую в легенди кухні.":pick(COACH.duelLose),true)}<div class="explain" style="margin-top:10px"><b class="verdict bad">Гру завершено: серія ${streak}</b>${newBest?"":`<span class="meta">Рекорд: ${S.duelBest}</span>`}</div><div class="bar" style="margin-top:12px"><button class="btn" id="nx">Ще раз</button><button class="btn ghost" id="hm">До меню</button></div>`;
       $("#nx").focus({preventScroll:true});
+      if(!ok && streak>0) celebrate({title: newBest ? "Новий рекорд! Ти все ближче до м’ясної королеви!" : pick(streak>=5?PARTY_TITLES.top:PARTY_TITLES.mid), badge:`серія ${streak} · +${streak*5} досвіду`, sub: newBest?"Шефиня Оксана записує тебе в легенди":`Рекорд: ${S.duelBest}`, streak: streak>=5?3:0, ms:3200});
       $("#nx").onclick=()=>{ if(!ok) streak=0; round(); };
       if(!ok) $("#hm").onclick=home;
     };
@@ -982,7 +1004,7 @@ function build(){
       if(picked.has(i)&&should){t.classList.add("ok");hit++;} else if(picked.has(i)){t.classList.add("bad");wrong++;} else if(should) t.classList.add("miss"); });
     const perfect = hit===inSet.length && !wrong;
     const gain = Math.max(0, hit*3 - wrong*3) + (perfect?20:0);
-    S.xp+=gain; mark(x.id, perfect); save(); renderHeader(); if(perfect){ burst($("#tl"), 30); celebrate({streak:3, gain}); }
+    S.xp+=gain; mark(x.id, perfect); save(); renderHeader(); if(perfect){ burst($("#tl"), 30); celebrate({title:pick(PARTY_TITLES.top), badge:`сет зібрано · +${gain} досвіду`, sub:"Жодної зайвої позиції", streak:3, ms:3200}); }
     $("#chk").disabled=true;
     $("#ex").innerHTML = `<div class="legend"><span><i style="background:var(--ok-bg);border:1.5px solid var(--ok)"></i>вгадано</span><span><i style="border:1.5px dashed var(--ok)"></i>пропущено</span><span><i style="background:var(--bad-bg);border:1.5px solid var(--bad)"></i>зайве</span></div>
     <div style="margin-top:10px">${coach(pick(perfect?COACH.build.perfect:COACH.build.part),true)}</div>
